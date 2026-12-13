@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Chemical Compound Synthesizer (CCS) (Shareable)</title>
+<style>
+:root{--bg:#eef4fb;--card:#ffffff;--ink:#16233a;--mut:#5a6b84;--line:#c9d8ec;--blue:#2563eb;--red:#dc2626;--green:#16a34a;--yellow:#facc15;--accent:#0e7490;--track:#8a6d4b}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1626;--card:#16233a;--ink:#e8effc;--mut:#a9bcd8;--line:#2c4066;--accent:#38bdf8}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Verdana,Geneva,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+main{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:clamp(22px,4.5vw,34px);margin:6px 0 4px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:15px;line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.legend button{padding:7px 12px;border-radius:999px;color:#fff;font-weight:bold;font-size:14px;min-height:38px}
+.legend button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.lg-M{background:var(--blue)}.lg-N{background:var(--red)}.lg-T{background:var(--green)}.lg-I{background:var(--yellow);color:#3a2f00!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
+h2{margin:2px 0 10px;font-size:20px}
+button{min-height:40px;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:bold;cursor:pointer;background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+button.small{min-height:36px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+input,select{min-height:42px;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.clue{font-size:17px;line-height:1.5;background:var(--bg);border-radius:12px;padding:12px;margin:10px 0}
+.yard{overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#bfe0f7 0 62%,#d9e8c9 62% 100%);padding:18px 8px 10px;position:relative}
+@media (prefers-color-scheme:dark){.yard{background:linear-gradient(180deg,#14304f 0 62%,#1d3320 62% 100%)}}
+.train{display:flex;align-items:flex-end;gap:6px;min-height:118px;transition:transform 1.6s ease-in;will-change:transform;padding:0 6px}
+.train.depart{transform:translateX(-115%)}
+.engine{flex:0 0 auto;width:86px;height:78px;background:#263238;border-radius:12px 18px 8px 8px;position:relative;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px}
+.engine:before{content:"";position:absolute;top:-22px;left:14px;width:16px;height:24px;background:#263238;border-radius:4px 4px 0 0}
+.engine:after{content:"⚗";font-size:26px}
+.car{flex:0 0 auto;width:82px;min-height:92px;border-radius:12px;color:#fff;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px 16px;margin-bottom:14px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
+.car.M{background:var(--blue)}.car.N{background:var(--red)}.car.T{background:var(--green)}.car.I{background:var(--yellow);color:#3a2f00}
+.car .sym{font-size:26px;font-weight:bold;line-height:1}
+.car .nm{font-size:11px;text-align:center;line-height:1.15}
+.car .cls{position:absolute;top:5px;left:7px;font-size:12px;font-weight:bold;background:rgba(255,255,255,.28);border-radius:6px;padding:1px 5px}
+.car .qty{position:absolute;top:5px;right:7px;font-size:13px;font-weight:bold}
+.car:before,.car:after,.engine .w{content:"";position:absolute;bottom:-11px;width:20px;height:20px;border-radius:50%;background:#222;border:3px solid #777}
+.car:before{left:12px}.car:after{right:12px}
+.emptytrain{color:#33506e;font-size:15px;padding:34px 10px}
+@media (prefers-color-scheme:dark){.emptytrain{color:#cfe2f7}}
+.rails{height:8px;margin-top:2px;background:repeating-linear-gradient(90deg,var(--track) 0 14px,transparent 14px 34px);border-top:4px solid #666;border-bottom:4px solid #666}
+.carctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.carctl .ctl{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:4px 6px;font-size:14px}
+.ctl button{min-height:36px;min-width:36px;padding:2px 8px}
+.result{line-height:1.55;font-size:16px}
+.result .formula{font-size:30px;font-weight:bold}
+.result table{border-collapse:collapse;margin:8px 0}
+.result td{padding:4px 12px 4px 0;vertical-align:top}
+.result td:first-child{color:var(--mut);font-weight:bold;white-space:nowrap}
+.warn{border:2px solid var(--yellow);border-radius:12px;padding:12px;line-height:1.55}
+.ptwrap{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+.pt{display:grid;grid-template-columns:repeat(18,var(--cell,52px));gap:3px;width:max-content}
+.el{height:var(--cell,52px);min-height:44px;border-radius:7px;color:#fff;border:0;padding:2px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.el.M{background:var(--blue)}.el.N{background:var(--red)}.el.T{background:var(--green)}.el.I{background:var(--yellow);color:#3a2f00}
+.el .z{position:absolute;top:2px;left:4px;font-size:10px;font-weight:bold}
+.el .c{position:absolute;top:2px;right:4px;font-size:10px;font-weight:bold;opacity:.9}
+.el .s{font-size:calc(var(--cell,52px)*.34);font-weight:bold;line-height:1.05}
+.el .n{font-size:9px;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el.dim{opacity:.18}
+.el.sel{outline:3px solid var(--ink);outline-offset:1px}
+.el.placeholder{background:transparent;color:var(--mut);border:2px dashed var(--line);font-size:11px;font-weight:bold}
+.props{display:grid;grid-template-columns:1fr;gap:4px 22px}
+@media(min-width:760px){.props{grid-template-columns:1fr 1fr}}
+.props div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.props b{color:var(--mut);text-align:left}
+.props span{text-align:right}
+.big-sym{font-size:44px;font-weight:bold}
+.spelling{letter-spacing:3px;font-weight:bold;font-size:18px}
+.depot-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.note{color:var(--mut);font-size:14px;line-height:1.5}
+sub{font-size:.62em}
+@media (prefers-reduced-motion:reduce){.train{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>🚂 Chemical Compound Synthesizer (CCS) (Shareable)</h1>
+<p class="sub">Welcome to the Chemical Compound Synthesizer (CCS). Touch any element in the periodic table to hear its name and spelling and see its properties. Couple element carriages onto the train — the whole train becomes a molecule or compound, and CCS pronounces its name as the train departs for the depot.</p>
+<div class="legend" aria-label="Carriage colour legend">
+<button class="lg-M" data-filter="M" aria-pressed="false">M · Metals (blue)</button><button class="lg-N" data-filter="N" aria-pressed="false">N · Nonmetals (red)</button><button class="lg-T" data-filter="T" aria-pressed="false">T · Transition elements (green)</button><button class="lg-I" data-filter="I" aria-pressed="false">I · Inert elements (yellow)</button><span class="note">Tap a colour to filter the table; tap again to show all.</span>
+</div>
+
+<section class="card" aria-label="Synthesis yard">
+<h2>Synthesis Yard</h2>
+<div class="tabs">
+<button id="tabGuided" aria-pressed="true">Guided Trips</button>
+<button id="tabFree" aria-pressed="false">Free Synthesis</button>
+</div>
+<div id="guidedBox">
+<div class="clue" id="clue"></div>
+<div class="row">
+<button class="ghost small" id="hintBtn">Hint</button>
+<button class="ghost small" id="nextBtn">Next trip ▸</button>
+<span class="note" id="tripCount"></span>
+</div>
+</div>
+<p class="note" id="freeNote" hidden>Choose any elements and quantities, couple their carriages, then synthesize. Known compounds are named and explained; new combinations get an honest formula, molar mass and stability note.</p>
+<div class="yard"><div class="train" id="train"></div><div class="rails"></div></div>
+<div class="carctl" id="carCtl"></div>
+<div class="row" style="margin-top:12px">
+<label>Element <select id="addSel"></select></label>
+<label>Qty <input id="addQty" type="number" min="1" max="24" value="1" style="width:74px"></label>
+<button id="addBtn">+ Couple carriage</button>
+</div>
+<div class="row" style="margin-top:8px" aria-label="Molecule units">
+<span class="note">Molecule units:</span>
+<span id="units"></span>
+</div>
+<div class="row" style="margin-top:12px">
+<button id="synthBtn">⚗ Synthesize — send the train</button>
+<button class="ghost" id="clearBtn">Uncouple all</button>
+</div>
+<div id="result" style="margin-top:12px"></div>
+</section>
+
+<section class="card" aria-label="Periodic table">
+<h2>Periodic Table of Elements</h2>
+<div class="row">
+<input id="search" type="search" placeholder="Search name, symbol or number…" aria-label="Search elements" style="flex:1;min-width:200px">
+<button class="ghost small" id="zoomOut" aria-label="Zoom out">−</button>
+<button class="ghost small" id="zoomIn" aria-label="Zoom in">+</button>
+</div>
+<p class="note">Scroll sideways on a phone, or zoom. Tap an element to hear it and see its properties below. Metalloids ride in red nonmetal carriages and are labelled as metalloids in their property card.</p>
+<div class="ptwrap" id="ptWrap"><div class="pt" id="pt"></div></div>
+</section>
+
+<section class="card" id="propCard" aria-label="Element properties"></section>
+
+<section class="card" aria-label="Chemical Compound Synthesizer train depot">
+<h2>My CCS Compound Train Depot</h2>
+<div id="depot"></div>
+<p class="note">Tap 🔊 beside a parked molecule or compound to hear CCS pronounce its name again. Parked compounds are saved in this browser on this device only (localStorage). Nothing else is saved, and nothing is sent anywhere.</p>
+</section>
+<p class="note">Element data: standard atomic weights and commonly tabulated properties; values marked “—” are unknown or not agreed, and superheavy-element properties are largely predicted. Pronunciation clips load only when needed — when you tap an element, synthesize a recognised molecule or compound, or tap 🔊 in the depot.</p>
+</main>
+<audio id="player" preload="none"></audio>
+<script>
+var NAMES="Hydrogen Helium Lithium Beryllium Boron Carbon Nitrogen Oxygen Fluorine Neon Sodium Magnesium Aluminium Silicon Phosphorus Sulfur Chlorine Argon Potassium Calcium Scandium Titanium Vanadium Chromium Manganese Iron Cobalt Nickel Copper Zinc Gallium Germanium Arsenic Selenium Bromine Krypton Rubidium Strontium Yttrium Zirconium Niobium Molybdenum Technetium Ruthenium Rhodium Palladium Silver Cadmium Indium Tin Antimony Tellurium Iodine Xenon Caesium Barium Lanthanum Cerium Praseodymium Neodymium Promethium Samarium Europium Gadolinium Terbium Dysprosium Holmium Erbium Thulium Ytterbium Lutetium Hafnium Tantalum Tungsten Rhenium Osmium Iridium Platinum Gold Mercury Thallium Lead Bismuth Polonium Astatine Radon Francium Radium Actinium Thorium Protactinium Uranium Neptunium Plutonium Americium Curium Berkelium Californium Einsteinium Fermium Mendelevium Nobelium Lawrencium Rutherfordium Dubnium Seaborgium Bohrium Hassium Meitnerium Darmstadtium Roentgenium Copernicium Nihonium Flerovium Moscovium Livermorium Tennessine Oganesson".split(" ");
+var SYMS="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+var MASS=[1.008,4.003,6.94,9.012,10.81,12.011,14.007,15.999,18.998,20.18,22.99,24.305,26.982,28.085,30.974,32.06,35.45,39.948,39.098,40.078,44.956,47.867,50.942,51.996,54.938,55.845,58.933,58.693,63.546,65.38,69.723,72.63,74.922,78.971,79.904,83.798,85.468,87.62,88.906,91.224,92.906,95.95,98,101.07,102.91,106.42,107.868,112.411,114.818,118.71,121.76,127.6,126.904,131.293,132.905,137.327,138.905,140.116,140.908,144.242,145,150.36,151.964,157.25,158.925,162.5,164.93,167.259,168.934,173.045,174.967,178.49,180.948,183.84,186.207,190.23,192.217,195.084,196.967,200.592,204.38,207.2,208.98,209,210,222,223,226.025,227,232.038,231.036,238.029,237,244,243,247,247,251,252,257,258,259,262,267,268,269,270,277,278,281,282,285,286,289,290,293,294,294];
+var MELT=[-259,-272,180,1287,2075,3550,-210,-219,-220,-249,98,650,660,1414,44,115,-102,-189,63,842,1541,1668,1910,1907,1246,1538,1495,1455,1085,420,30,938,817,221,-7,-157,39,777,1526,1855,2477,2623,2157,2334,1964,1555,962,321,157,232,631,450,114,-112,28,727,920,798,931,1024,1042,1072,822,1313,1356,1407,1474,1529,1545,824,1652,2233,3017,3422,3186,3033,2446,1768,1064,-39,304,327,271,254,302,-71,27,700,1050,1750,1568,1132,639,640,1176,1340,986,900,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,450,null];
+var BOIL=[-253,-269,1342,2469,4000,4027,-196,-183,-188,-246,883,1090,2470,3265,280,445,-34,-186,759,1484,2836,3287,3407,2671,2061,2861,2927,2913,2562,907,2204,2833,616,685,59,-153,688,1382,3345,4409,4744,4639,4265,4150,3695,2963,2162,767,2072,2602,1587,988,184,-108,671,1897,3464,3443,3520,3074,3000,1794,1529,3273,3230,2567,2700,2868,1950,1196,3402,4603,5458,5555,5596,5012,4428,3825,2856,357,1473,1749,1564,962,337,-62,677,1737,3200,4788,4027,4131,4174,3228,2607,3110,2627,1470,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,610,77];
+var DENS=[0.00009,0.00018,0.53,1.85,2.34,2.27,0.00125,0.00143,0.0017,0.0009,0.97,1.74,2.7,2.33,1.82,2.07,0.0032,0.0018,0.86,1.55,2.99,4.51,6.11,7.19,7.21,7.87,8.9,8.91,8.96,7.14,5.91,5.32,5.73,4.81,3.11,0.0037,1.53,2.64,4.47,6.52,8.57,10.28,11,12.45,12.41,12.02,10.49,8.65,7.31,7.29,6.7,6.24,4.93,0.0059,1.93,3.51,6.16,6.77,6.77,7.01,7.26,7.52,5.24,7.9,8.23,8.55,8.8,9.07,9.32,6.9,9.84,13.31,16.65,19.25,21.02,22.59,22.56,21.45,19.32,13.53,11.85,11.34,9.78,9.2,7,0.0097,1.87,5.5,10,11.72,15.37,19.05,20.45,19.85,12,13.51,14.78,15.1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,7.17,4.95];
+var EN=[2.2,null,0.98,1.57,2.04,2.55,3.04,3.44,3.98,null,0.93,1.31,1.61,1.9,2.19,2.58,3.16,null,0.82,1,1.36,1.54,1.63,1.66,1.55,1.83,1.88,1.91,1.9,1.65,1.81,2.01,2.18,2.55,2.96,3,0.82,0.95,1.22,1.33,1.6,2.16,1.9,2.2,2.28,2.2,1.93,1.69,1.78,1.96,2.05,2.1,2.66,2.6,0.79,0.89,1.1,1.12,1.13,1.14,null,1.17,null,1.2,1.2,1.22,1.23,1.24,1.25,null,1.27,1.3,1.5,2.36,1.9,2.2,2.2,2.28,2.54,2,1.62,2.33,2.02,2,2.2,null,0.7,0.9,1.1,1.3,1.5,1.38,1.36,1.28,1.3,1.3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+var DISC={1:"1766 (Cavendish)",2:"1868 (Janssen & Lockyer)",3:"1817 (Arfwedson)",4:"1798 (Vauquelin)",5:"1808 (Davy; Gay-Lussac)",6:"Ancient",7:"1772 (Rutherford)",8:"1774 (Priestley; Scheele)",9:"1886 (Moissan)",10:"1898 (Ramsay & Travers)",11:"1807 (Davy)",12:"1755 (Black)",13:"1825 (Ørsted)",14:"1824 (Berzelius)",15:"1669 (Brand)",16:"Ancient",17:"1774 (Scheele)",18:"1894 (Rayleigh & Ramsay)",19:"1807 (Davy)",20:"1808 (Davy)",21:"1879 (Nilson)",22:"1791 (Gregor)",23:"1801 (del Río)",24:"1797 (Vauquelin)",25:"1774 (Gahn)",26:"Ancient",27:"1735 (Brandt)",28:"1751 (Cronstedt)",29:"Ancient",30:"1746 (Marggraf)",31:"1875 (Boisbaudran)",32:"1886 (Winkler)",33:"c. 1250 (Albertus Magnus)",34:"1817 (Berzelius)",35:"1826 (Balard)",36:"1898 (Ramsay & Travers)",37:"1861 (Bunsen & Kirchhoff)",38:"1790 (Crawford)",39:"1794 (Gadolin)",40:"1789 (Klaproth)",41:"1801 (Hatchett)",42:"1781 (Hjelm)",43:"1937 (Perrier & Segrè)",44:"1844 (Klaus)",45:"1803 (Wollaston)",46:"1803 (Wollaston)",47:"Ancient",48:"1817 (Stromeyer)",49:"1863 (Reich & Richter)",50:"Ancient",51:"Ancient",52:"1783 (von Reichenstein)",53:"1811 (Courtois)",54:"1898 (Ramsay & Travers)",55:"1860 (Bunsen & Kirchhoff)",56:"1808 (Davy)",57:"1839 (Mosander)",58:"1803 (Berzelius & Hisinger)",59:"1885 (von Welsbach)",60:"1885 (von Welsbach)",61:"1945 (Marinsky et al.)",62:"1879 (Boisbaudran)",63:"1901 (Demarçay)",64:"1880 (de Marignac)",65:"1843 (Mosander)",66:"1886 (Boisbaudran)",67:"1878 (Delafontaine & Soret)",68:"1843 (Mosander)",69:"1879 (Cleve)",70:"1878 (de Marignac)",71:"1907 (Urbain)",72:"1923 (Coster & Hevesy)",73:"1802 (Ekeberg)",74:"1783 (Elhuyar brothers)",75:"1925 (Noddack et al.)",76:"1803 (Tennant)",77:"1803 (Tennant)",78:"1735 (de Ulloa)",79:"Ancient",80:"Ancient",81:"1861 (Crookes)",82:"Ancient",83:"1753 (Geoffroy)",84:"1898 (Marie & Pierre Curie)",85:"1940 (Corson et al.)",86:"1900 (Dorn)",87:"1939 (Perey)",88:"1898 (Marie & Pierre Curie)",89:"1899 (Debierne)",90:"1829 (Berzelius)",91:"1913 (Fajans & Göhring)",92:"1789 (Klaproth)",93:"1940 (McMillan & Abelson)",94:"1940 (Seaborg et al.)",95:"1944 (Seaborg et al.)",96:"1944 (Seaborg et al.)",97:"1949 (Thompson et al.)",98:"1950 (Thompson et al.)",99:"1952 (nuclear test debris)",100:"1952 (nuclear test debris)",101:"1955 (Ghiorso et al.)",102:"1966 (Dubna)",103:"1961 (Ghiorso et al.)",104:"1969 (Berkeley)",105:"1970 (Berkeley)",106:"1974 (Berkeley & Livermore)",107:"1981 (GSI Darmstadt)",108:"1984 (GSI Darmstadt)",109:"1982 (GSI Darmstadt)",110:"1994 (GSI Darmstadt)",111:"1994 (GSI Darmstadt)",112:"1996 (GSI Darmstadt)",113:"2004 (RIKEN)",114:"1998 (Dubna & Livermore)",115:"2003 (Dubna & Livermore)",116:"2000 (Dubna & Livermore)",117:"2010 (Dubna & Livermore)",118:"2002 (Dubna & Livermore)"};
+var OXID={1:"+1, −1",6:"+4, +2, −4",7:"−3, +3, +5",8:"−2, −1",9:"−1",14:"+4, −4",15:"−3, +3, +5",16:"−2, +4, +6",17:"−1, +1, +5, +7",21:"+3",22:"+4, +3",23:"+5, +4, +3",24:"+3, +6",25:"+2, +4, +7",26:"+2, +3",27:"+2, +3",28:"+2",29:"+1, +2",30:"+2",35:"−1, +5",36:"+2",42:"+6, +4",44:"+3, +4",46:"+2, +4",47:"+1",48:"+2",50:"+2, +4",53:"−1, +5, +7",54:"+2, +4, +6",74:"+6",76:"+4, +8",77:"+3, +4",78:"+2, +4",79:"+1, +3",80:"+1, +2",82:"+2, +4",83:"+3",90:"+4",92:"+4, +6",94:"+4, +6"};
+var RESPELL={Al:"al-yuh-MIN-ee-um",Si:"SIL-i-kon",P:"FOS-fuh-rus",S:"SUL-fer",Cl:"KLOR-een",Fe:"EYE-ern",Cu:"KOP-er",Zn:"ZINGK",Ga:"GAL-ee-um",Ge:"jer-MAY-nee-um",As:"AR-suh-nik",Se:"suh-LEE-nee-um",Br:"BROH-meen",Kr:"KRIP-ton",Rb:"roo-BID-ee-um",Sr:"STRON-shee-um",Y:"IT-ree-um",Zr:"zer-KOH-nee-um",Nb:"ny-OH-bee-um",Mo:"muh-LIB-duh-num",Tc:"tek-NEE-shee-um",Ru:"roo-THEE-nee-um",Rh:"ROH-dee-um",Pd:"puh-LAY-dee-um",Ag:"SIL-ver",Cd:"KAD-mee-um",In:"IN-dee-um",Sn:"TIN",Sb:"AN-ti-moh-nee",Te:"TEL-yuh-ree-um",I:"EYE-uh-deen",Xe:"ZEE-non",Cs:"SEE-zee-um",Ba:"BAIR-ee-um",La:"LAN-thuh-num",Ce:"SEER-ee-um",Pr:"pray-zee-oh-DIM-ee-um",Nd:"nee-oh-DIM-ee-um",Pm:"proh-MEE-thee-um",Sm:"suh-MAIR-ee-um",Eu:"yoo-ROH-pee-um",Gd:"GAD-uh-LIN-ee-um",Tb:"TER-bee-um",Dy:"dis-PROH-zee-um",Ho:"HOHL-mee-um",Er:"ER-bee-um",Tm:"THOO-lee-um",Yb:"i-TER-bee-um",Lu:"loo-TEE-shee-um",Hf:"HAF-nee-um",Ta:"TAN-tuh-lum",W:"TUNG-sten",Re:"REE-nee-um",Os:"OZ-mee-um",Ir:"i-RID-ee-um",Pt:"PLAT-i-num",Au:"GOLD",Hg:"MER-kyuh-ree",Tl:"THAL-ee-um",Pb:"LED",Bi:"BIZ-muth",Po:"puh-LOH-nee-um",At:"AS-tuh-teen",Rn:"RAY-don",Fr:"FRAN-see-um",Ra:"RAY-dee-um",Ac:"ak-TIN-ee-um",Th:"THOR-ee-um",Pa:"proh-tak-TIN-ee-um",U:"yuh-RAY-nee-um",Np:"nep-TOO-nee-um",Pu:"ploo-TOH-nee-um",Am:"am-uh-RIS-ee-um",Cm:"KYOOR-ee-um",Bk:"BER-kee-lee-um",Cf:"kal-i-FOR-nee-um",Es:"ine-STINE-ee-um",Fm:"FER-mee-um",Md:"men-duh-LEE-vee-um",No:"noh-BEL-ee-um",Lr:"law-REN-see-um",Rf:"RUTH-er-for-dee-um",Db:"DOOB-nee-um",Sg:"SEE-borg-ee-um",Bh:"BOR-ee-um",Hs:"HAS-ee-um",Mt:"mite-NEER-ee-um",Ds:"darm-SHTAT-ee-um",Rg:"RENT-guh-nee-um",Cn:"kop-er-NISH-ee-um",Nh:"nee-HOH-nee-um",Fl:"fleh-ROH-vee-um",Mc:"mos-KOH-vee-um",Lv:"liv-er-MOR-ee-um",Ts:"TEN-uh-seen",Og:"oh-guh-NES-on",Na:"SOH-dee-um",Mg:"mag-NEE-zee-um",K:"puh-TAS-ee-um",Ca:"KAL-see-um",Sc:"SKAN-dee-um",Ti:"ty-TAY-nee-um",V:"vuh-NAY-dee-um",Cr:"KROH-mee-um",Mn:"MANG-guh-neez",Co:"KOH-bawlt",Ni:"NIK-el",H:"HY-druh-jen",He:"HEE-lee-um",Li:"LITH-ee-um",Be:"buh-RIL-ee-um",B:"BOR-on",C:"KAR-bun",N:"NY-truh-jen",O:"OX-i-jen",F:"FLOOR-een",Ne:"NEE-on",Ar:"AR-gon"};
+var FACT={H:"Lightest element; fuels stars and, with oxygen, makes water.",He:"Inert gas that lifts balloons and cools superconducting magnets.",Li:"Lightest metal; powers rechargeable batteries.",Be:"Stiff, light metal used in aerospace parts.",B:"Metalloid used in borosilicate glass and detergents.",C:"Backbone of all known life; forms diamond and graphite.",N:"Makes up 78% of air; essential for proteins and fertilisers.",O:"Gas we breathe; about 21% of air.",F:"Most reactive element; fluoride protects tooth enamel.",Ne:"Inert gas glowing orange-red in discharge signs.",Na:"Soft metal that reacts violently with water; half of table salt.",Mg:"Light metal in chlorophyll; burns with a bright white flame.",Al:"Light, corrosion-resistant metal used for cans and aircraft.",Si:"Metalloid at the heart of computer chips and glass.",P:"Essential for DNA, bones and matches.",S:"Yellow nonmetal; used to make sulfuric acid.",Cl:"Greenish gas that disinfects water; half of table salt.",Ar:"Inert gas filling light bulbs and welding shields.",K:"Essential nutrient; soft metal reacting fiercely with water.",Ca:"Builds bones, teeth, shells and limestone.",Sc:"Light transition metal used in aerospace alloys.",Ti:"Strong, light, corrosion-proof metal for jets and implants.",V:"Hardens steel for tools and springs.",Cr:"Gives stainless steel its shine and rust resistance.",Mn:"Essential for steelmaking and batteries.",Fe:"Most used metal; steel, bridges and haemoglobin in blood.",Co:"Blue pigments and superalloys; centre of vitamin B12.",Ni:"Stainless steel and rechargeable batteries.",Cu:"Excellent electrical conductor; wiring and coins.",Zn:"Galvanises steel against rust; essential nutrient.",Ga:"Metal that melts in your hand; used in LEDs.",Ge:"Metalloid once key to early transistors; now fibre optics.",As:"Metalloid famous as a poison; used in some semiconductors.",Se:"Light-sensitive nonmetal used in solar cells.",Br:"One of only two elements liquid at room temperature.",Kr:"Inert gas used in high-powered lamps.",Rb:"Very reactive metal used in atomic clocks.",Sr:"Gives fireworks their crimson-red colour.",Y:"Used in LEDs, lasers and superconductors.",Zr:"Corrosion-proof metal cladding nuclear fuel rods.",Nb:"Superconducting magnets, including MRI scanners.",Mo:"High-melting metal strengthening steel; enzyme cofactor.",Tc:"First element made artificially; used in medical scans.",Ru:"Rare catalyst metal in electronics.",Rh:"Rarest precious metal; catalytic converters.",Pd:"Absorbs hydrogen; catalytic converters.",Ag:"Best electrical conductor of all metals; jewellery and coins.",Cd:"Toxic metal once common in rechargeable batteries.",In:"Soft metal in touchscreens (indium tin oxide).",Sn:"Coats steel cans and solders electronics.",Sb:"Metalloid used in flame retardants and alloys.",Te:"Metalloid used in solar panels and thermoelectrics.",I:"Essential for the thyroid; antiseptic tincture.",Xe:"Inert gas powering ion thrusters on spacecraft.",Cs:"Most reactive stable metal; defines the second in atomic clocks.",Ba:"Compounds make X-ray 'barium meals' and green fireworks.",La:"Lanthanide used in camera lenses and hybrid-car batteries.",Ce:"Sparks in lighter flints; catalyst in converters.",Pr:"Colours glass and ceramics yellow-green.",Nd:"Makes the strongest permanent magnets.",Pm:"Radioactive lanthanide used in luminous paint and batteries.",Sm:"Magnets that keep working at high temperatures.",Eu:"Red phosphor in screens and anti-counterfeit banknote ink.",Gd:"MRI contrast agent and neutron absorber.",Tb:"Green phosphor in lamps and screens.",Dy:"Keeps EV motor magnets strong when hot.",Ho:"Most magnetic element; lasers and magnets.",Er:"Amplifies signals in fibre-optic cables.",Tm:"Rarest stable lanthanide; portable X-ray sources.",Yb:"Atomic clocks and fibre lasers.",Lu:"Densest lanthanide; PET-scan detectors.",Hf:"Control rods in nuclear reactors.",Ta:"Capacitors in phones; resists corrosion superbly.",W:"Highest melting point of all metals; lamp filaments.",Re:"Superalloys for jet-engine turbine blades.",Os:"Densest naturally occurring element.",Ir:"Most corrosion-resistant metal; dinosaur-extinction layer clue.",Pt:"Catalytic converters and anti-cancer drugs.",Au:"Precious, unreactive metal; jewellery, coins, electronics.",Hg:"Only metal liquid at room temperature; toxic.",Tl:"Very toxic metal once used in rat poison.",Pb:"Dense, soft metal; car batteries and radiation shielding.",Bi:"Iridescent metal in stomach remedies; low-toxicity shot.",Po:"Highly radioactive; discovered by Marie Curie.",At:"Rarest natural element on Earth.",Rn:"Radioactive inert gas that can collect in basements.",Fr:"Extremely radioactive alkali metal, vanishingly rare.",Ra:"Once used in glowing watch dials; highly radioactive.",Ac:"Radioactive actinide glowing faintly blue in the dark.",Th:"Potential nuclear fuel, more abundant than uranium.",Pa:"Dense, rare actinide with few uses.",U:"Nuclear fuel and, historically, weapons.",Np:"First transuranium element discovered.",Pu:"Nuclear weapons and deep-space power sources.",Am:"Ionises air in smoke detectors.",Cm:"Named for Marie and Pierre Curie; spacecraft heaters.",Bk:"Synthetic actinide named after Berkeley.",Cf:"Powerful neutron source for reactors and scanners.",Es:"Found in debris of the first hydrogen bomb.",Fm:"Named after Enrico Fermi; found in H-bomb debris.",Md:"Named after Dmitri Mendeleev, father of the periodic table.",No:"Named after Alfred Nobel.",Lr:"Named after Ernest Lawrence, cyclotron inventor.",Rf:"Named after Ernest Rutherford.",Db:"Named after Dubna, Russia, where it was made.",Sg:"Named after Glenn Seaborg while he was alive.",Bh:"Named after Niels Bohr.",Hs:"Named after Hesse, the German state.",Mt:"Named after Lise Meitner.",Ds:"Named after Darmstadt, Germany.",Rg:"Named after Wilhelm Röntgen, discoverer of X-rays.",Cn:"Named after Nicolaus Copernicus.",Nh:"First element discovered in Asia (Nihon = Japan).",Fl:"Named after the Flerov Laboratory.",Mc:"Named after Moscow Oblast.",Lv:"Named after Lawrence Livermore Laboratory.",Ts:"Named after Tennessee, home of Oak Ridge laboratory.",Og:"Heaviest known element; a predicted noble gas."};
+var COMPOUNDS=[
+["H₂","Hydrogen gas","H:2","—","Covalent (single bond)","Two hydrogen atoms share one pair of electrons so each completes its only shell.","Gas","Fuel, ammonia making, hydrogenation of oils"],
+["O₂","Oxygen gas","O:2","—","Covalent (double bond)","Two oxygen atoms share two pairs of electrons.","Gas","Breathing, combustion, steelmaking, medicine"],
+["N₂","Nitrogen gas","N:2","—","Covalent (triple bond)","Two nitrogen atoms share three pairs of electrons — a very strong bond, so N₂ is unreactive.","Gas","Fertiliser feedstock, inert atmospheres, food packaging"],
+["Cl₂","Chlorine gas","Cl:2","—","Covalent (single bond)","Two chlorine atoms share one pair of electrons.","Gas","Disinfecting water, making PVC and bleach"],
+["F₂","Fluorine gas","F:2","—","Covalent (single bond)","Two fluorine atoms share one pair of electrons.","Gas","Making fluorides and Teflon-type plastics"],
+["Br₂","Bromine","Br:2","—","Covalent (single bond)","Two bromine atoms share one pair of electrons.","Liquid","Flame retardants, dyes, pharmaceuticals"],
+["I₂","Iodine","I:2","—","Covalent (single bond)","Two iodine atoms share one pair of electrons.","Solid (sublimes to violet vapour)","Antiseptics, thyroid health, starch test"],
+["O₃","Ozone","O:3","3 O₂ → 2 O₃","Covalent","Three oxygen atoms bonded in a bent molecule; formed from O₂ by lightning and UV light.","Gas","Shields Earth from UV in the stratosphere; disinfectant"],
+["H₂O","Water","H:2,O:1","2 H₂ + O₂ → 2 H₂O","Covalent (polar)","Each hydrogen shares electrons with oxygen; oxygen pulls them closer, making the molecule polar.","Liquid","Drinking, life, solvents, cooling, hydroelectric power"],
+["H₂O₂","Hydrogen peroxide","H:2,O:2","—","Covalent (polar)","H–O–O–H: an extra oxygen makes it a strong oxidiser that breaks down to water and oxygen.","Liquid","Bleaching, disinfecting, rocket propellant"],
+["CO","Carbon monoxide","C:1,O:1","2 C + O₂ → 2 CO","Covalent (triple bond)","Carbon and oxygen share three pairs of electrons; forms when fuel burns with too little oxygen.","Gas","Reducing iron ore; also a poisonous pollutant"],
+["CO₂","Carbon dioxide","C:1,O:2","C + O₂ → CO₂","Covalent","Carbon shares two pairs of electrons with each oxygen (O=C=O).","Gas","Fizzy drinks, fire extinguishers, photosynthesis; greenhouse gas"],
+["NaCl","Sodium chloride (common salt)","Na:1,Cl:1","2 Na + Cl₂ → 2 NaCl","Ionic","Sodium gives its outer electron to chlorine: Na⁺ and Cl⁻ ions attract in a crystal lattice.","Solid","Food seasoning and preservation, de-icing, chemical feedstock"],
+["KCl","Potassium chloride","K:1,Cl:1","2 K + Cl₂ → 2 KCl","Ionic","Potassium transfers one electron to chlorine, forming K⁺ and Cl⁻.","Solid","Fertilisers, salt substitute, medicine"],
+["HCl","Hydrogen chloride / hydrochloric acid","H:1,Cl:1","H₂ + Cl₂ → 2 HCl","Covalent (polar); ionises in water","Hydrogen and chlorine share electrons; in water it forms H⁺ and Cl⁻ — a strong acid.","Gas; aqueous solution is the acid","Stomach acid, cleaning metals, chemical industry"],
+["HBr","Hydrogen bromide","H:1,Br:1","H₂ + Br₂ → 2 HBr","Covalent (polar)","Hydrogen and bromine share one pair of electrons.","Gas","Making bromides and organic chemicals"],
+["HF","Hydrogen fluoride","H:1,F:1","H₂ + F₂ → 2 HF","Covalent (polar, hydrogen bonding)","Fluorine pulls the shared electrons strongly; molecules hydrogen-bond to each other.","Gas/liquid","Etching glass, making fluorides (handle with extreme care)"],
+["NaOH","Sodium hydroxide (caustic soda)","Na:1,O:1,H:1","2 Na + 2 H₂O → 2 NaOH + H₂","Ionic (Na⁺ and OH⁻)","Sodium ion with a hydroxide ion; a strong alkali that releases OH⁻ in water.","Solid","Soap, paper, drain cleaner, chemical industry"],
+["KOH","Potassium hydroxide","K:1,O:1,H:1","2 K + 2 H₂O → 2 KOH + H₂","Ionic (K⁺ and OH⁻)","Potassium ion with a hydroxide ion; a strong alkali.","Solid","Liquid soaps, batteries, fertilisers"],
+["Ca(OH)₂","Calcium hydroxide (slaked lime)","Ca:1,O:2,H:2","CaO + H₂O → Ca(OH)₂","Ionic (Ca²⁺ and 2 OH⁻)","Calcium gives two electrons, balancing two hydroxide ions.","Solid","Mortar, treating acidic soils and water"],
+["H₂SO₄","Sulfuric acid","H:2,S:1,O:4","2 SO₂ + O₂ + 2 H₂O → 2 H₂SO₄ (overall)","Covalent; ionises in water","Sulfur bonded to four oxygens, two carrying hydrogens that ionise as H⁺.","Liquid","Fertilisers, batteries, most chemical manufacturing"],
+["HNO₃","Nitric acid","H:1,N:1,O:3","—","Covalent; ionises in water","Nitrogen bonded to three oxygens; the hydrogen ionises as H⁺.","Liquid","Fertilisers, explosives, dyes"],
+["H₃PO₄","Phosphoric acid","H:3,P:1,O:4","—","Covalent; ionises in water","Phosphorus bonded to four oxygens with three ionisable hydrogens.","Liquid/solid","Cola drinks, fertilisers, rust treatment"],
+["CH₃COOH","Acetic acid (vinegar)","C:2,H:4,O:2","—","Covalent (weak acid)","A CH₃ group joined to a COOH group; only some molecules ionise in water.","Liquid","Vinegar, food preservation, making acetates"],
+["NH₃","Ammonia","N:1,H:3","N₂ + 3 H₂ ⇌ 2 NH₃","Covalent (polar)","Nitrogen shares electrons with three hydrogens and keeps a lone pair, making it a base.","Gas","Fertilisers, cleaning products, refrigeration"],
+["CH₄","Methane","C:1,H:4","C + 2 H₂ → CH₄","Covalent","Carbon shares electrons with four hydrogens in a tetrahedron.","Gas","Natural-gas fuel; a potent greenhouse gas"],
+["C₂H₆","Ethane","C:2,H:6","—","Covalent","Two carbons bonded together, each carrying three hydrogens.","Gas","Fuel and petrochemical feedstock"],
+["CH₃OH","Methanol","C:1,H:4,O:1","CO + 2 H₂ → CH₃OH","Covalent (polar)","A CH₃ group joined to an OH group; poisonous to drink.","Liquid","Fuel, solvents, formaldehyde making"],
+["C₂H₅OH","Ethanol","C:2,H:6,O:1","C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂ (fermentation)","Covalent (polar)","Two carbons with an OH group; made by fermenting sugars.","Liquid","Drinks, sanitisers, fuel, solvents"],
+["C₆H₁₂O₆","Glucose","C:6,H:12,O:6","6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂ (photosynthesis)","Covalent","A six-carbon sugar ring carrying many OH groups; plants build it from CO₂ and water.","Solid","Energy source for living cells; food and medicine"],
+["C₁₂H₂₂O₁₁","Sucrose (table sugar)","C:12,H:22,O:11","—","Covalent","A glucose unit joined to a fructose unit.","Solid","Sweetener and food energy"],
+["CaCO₃","Calcium carbonate","Ca:1,C:1,O:3","Ca(OH)₂ + CO₂ → CaCO₃ + H₂O","Ionic (Ca²⁺ and CO₃²⁻)","Calcium ions with carbonate ions; fizzes with acids, releasing CO₂.","Solid","Limestone, chalk, cement, antacids, shells"],
+["NaHCO₃","Sodium hydrogencarbonate (baking soda)","Na:1,H:1,C:1,O:3","—","Ionic (Na⁺ and HCO₃⁻)","Sodium ion with a hydrogencarbonate ion; releases CO₂ with acids or heat.","Solid","Baking, antacids, cleaning"],
+["Na₂CO₃","Sodium carbonate (washing soda)","Na:2,C:1,O:3","2 NaHCO₃ → Na₂CO₃ + CO₂ + H₂O (heating)","Ionic (2 Na⁺ and CO₃²⁻)","Two sodium ions balance one carbonate ion.","Solid","Glass making, detergents, water softening"],
+["CaO","Calcium oxide (quicklime)","Ca:1,O:1","CaCO₃ → CaO + CO₂ (heating limestone)","Ionic","Calcium transfers two electrons to oxygen: Ca²⁺ and O²⁻.","Solid","Cement, steelmaking, treating soils"],
+["MgO","Magnesium oxide","Mg:1,O:1","2 Mg + O₂ → 2 MgO","Ionic","Magnesium transfers two electrons to oxygen: Mg²⁺ and O²⁻; burns with a brilliant white flame.","Solid","Refractory bricks, antacids, supplements"],
+["ZnO","Zinc oxide","Zn:1,O:1","2 Zn + O₂ → 2 ZnO","Ionic (with covalent character)","Zinc and oxygen as Zn²⁺ and O²⁻ in a lattice.","Solid","Sunscreen, rubber, paints, ointments"],
+["CuO","Copper(II) oxide","Cu:1,O:1","2 Cu + O₂ → 2 CuO","Ionic (with covalent character)","Cu²⁺ and O²⁻ ions; black powder formed when copper is heated in air.","Solid","Ceramics, batteries, catalysts"],
+["Fe₂O₃","Iron(III) oxide (rust / haematite)","Fe:2,O:3","4 Fe + 3 O₂ → 2 Fe₂O₃","Ionic (with covalent character)","Two Fe³⁺ ions balance three O²⁻ ions; the red-brown ore of iron and main part of rust.","Solid","Iron ore, pigments, polishing compounds"],
+["Fe₃O₄","Magnetite","Fe:3,O:4","3 Fe + 2 O₂ → Fe₃O₄","Ionic (mixed Fe²⁺/Fe³⁺)","A magnetic iron oxide containing both Fe²⁺ and Fe³⁺.","Solid","Magnetic ore, compasses historically, pigments"],
+["Al₂O₃","Aluminium oxide (alumina)","Al:2,O:3","4 Al + 3 O₂ → 2 Al₂O₃","Ionic (with covalent character)","Two Al³⁺ balance three O²⁻; the hard layer protecting aluminium, and the mineral corundum (ruby, sapphire).","Solid","Abrasives, ceramics, aluminium production"],
+["SiO₂","Silicon dioxide (silica / quartz)","Si:1,O:2","Si + O₂ → SiO₂","Giant covalent network","Each silicon shares electrons with four oxygens in an endless network — no separate molecules.","Solid","Sand, glass, quartz crystals, concrete"],
+["SO₂","Sulfur dioxide","S:1,O:2","S + O₂ → SO₂","Covalent","Sulfur shares electrons with two oxygens in a bent molecule.","Gas","Preservative, making sulfuric acid; air pollutant"],
+["SO₃","Sulfur trioxide","S:1,O:3","2 SO₂ + O₂ ⇌ 2 SO₃","Covalent","Sulfur bonded to three oxygens; reacts with water to give sulfuric acid.","Liquid/gas","Sulfuric acid manufacture"],
+["NO","Nitric oxide","N:1,O:1","N₂ + O₂ → 2 NO (lightning / engines)","Covalent","Nitrogen and oxygen share electrons, leaving one unpaired — a reactive radical and body signal molecule.","Gas","Chemical intermediate; signalling in blood vessels"],
+["NO₂","Nitrogen dioxide","N:1,O:2","2 NO + O₂ → 2 NO₂","Covalent","Brown, pungent gas; dissolves in rain to form nitric acid.","Gas","Nitric acid making; air pollutant"],
+["N₂O","Dinitrogen oxide (laughing gas)","N:2,O:1","NH₄NO₃ → N₂O + 2 H₂O (heating)","Covalent","Two nitrogens and an oxygen in a straight molecule.","Gas","Anaesthetic, whipped-cream propellant"],
+["Na₂O","Sodium oxide","Na:2,O:1","4 Na + O₂ → 2 Na₂O","Ionic","Two sodium atoms each give one electron to oxygen: 2 Na⁺ and O²⁻.","Solid","Glass and ceramics ingredient"],
+["K₂O","Potassium oxide","K:2,O:1","4 K + O₂ → 2 K₂O","Ionic","Two K⁺ ions balance one O²⁻ ion.","Solid","Fertilisers, glass making"],
+["CaCl₂","Calcium chloride","Ca:1,Cl:2","CaCO₃ + 2 HCl → CaCl₂ + CO₂ + H₂O","Ionic","Ca²⁺ balanced by two Cl⁻ ions; absorbs moisture from air.","Solid","De-icing roads, drying agent, food additive"],
+["MgCl₂","Magnesium chloride","Mg:1,Cl:2","Mg + 2 HCl → MgCl₂ + H₂","Ionic","Mg²⁺ balanced by two Cl⁻ ions.","Solid","De-icing, tofu making, magnesium production"],
+["ZnCl₂","Zinc chloride","Zn:1,Cl:2","Zn + 2 HCl → ZnCl₂ + H₂","Ionic (with covalent character)","Zn²⁺ with two Cl⁻ ions.","Solid","Flux for soldering, batteries, wood preservative"],
+["FeCl₃","Iron(III) chloride","Fe:1,Cl:3","2 Fe + 3 Cl₂ → 2 FeCl₃","Ionic (with covalent character)","Fe³⁺ balanced by three Cl⁻ ions.","Solid","Etching circuit boards, water treatment"],
+["CuCl₂","Copper(II) chloride","Cu:1,Cl:2","CuO + 2 HCl → CuCl₂ + H₂O","Ionic","Cu²⁺ with two Cl⁻ ions; blue-green in solution.","Solid","Catalysts, pigments, pyrotechnics"],
+["AgCl","Silver chloride","Ag:1,Cl:1","AgNO₃ + NaCl → AgCl↓ + NaNO₃","Ionic (insoluble)","Ag⁺ and Cl⁻ form a white precipitate that darkens in light.","Solid","Photography, electrodes, test for chloride"],
+["AgNO₃","Silver nitrate","Ag:1,N:1,O:3","3 Ag + 4 HNO₃ → 3 AgNO₃ + NO + 2 H₂O","Ionic (Ag⁺ and NO₃⁻)","Silver ion with a nitrate ion; stains skin black.","Solid","Photography, mirrors, antiseptic"],
+["CuSO₄","Copper(II) sulfate","Cu:1,S:1,O:4","CuO + H₂SO₄ → CuSO₄ + H₂O","Ionic (Cu²⁺ and SO₄²⁻)","Blue crystals (as the hydrate) that turn white when dried — a test for water.","Solid","Fungicide, electroplating, school chemistry"],
+["CaSO₄","Calcium sulfate (gypsum / plaster)","Ca:1,S:1,O:4","—","Ionic (Ca²⁺ and SO₄²⁻)","Calcium ions with sulfate ions; the dihydrate is gypsum.","Solid","Plaster of Paris, cement, chalk"],
+["BaSO₄","Barium sulfate","Ba:1,S:1,O:4","BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2 NaCl","Ionic (insoluble)","Ba²⁺ and SO₄²⁻ form a dense white precipitate, safe to swallow for X-rays.","Solid","X-ray 'barium meal', paints, filler"],
+["NH₄Cl","Ammonium chloride","N:1,H:4,Cl:1","NH₃ + HCl → NH₄Cl","Ionic (NH₄⁺ and Cl⁻)","Ammonia picks up H⁺ to become NH₄⁺, paired with Cl⁻; white smoke where the gases meet.","Solid","Fertilisers, batteries, soldering flux"],
+["(NH₄)₂SO₄","Ammonium sulfate","N:2,H:8,S:1,O:4","2 NH₃ + H₂SO₄ → (NH₄)₂SO₄","Ionic (2 NH₄⁺ and SO₄²⁻)","Two ammonium ions balance one sulfate ion.","Solid","Nitrogen fertiliser"],
+["PbS","Lead(II) sulfide (galena)","Pb:1,S:1","Pb + S → PbS (heating)","Ionic (with covalent character)","Pb²⁺ and S²⁻; the main ore of lead, shiny grey cubes.","Solid","Lead ore, infrared detectors"],
+["ZnS","Zinc sulfide (zinc blende)","Zn:1,S:1","Zn + S → ZnS (heating)","Ionic (with covalent character)","Zn²⁺ and S²⁻; glows under UV and X-rays.","Solid","Zinc ore, luminous paints, phosphors"],
+["FeS","Iron(II) sulfide","Fe:1,S:1","Fe + S → FeS (heating)","Ionic (with covalent character)","Fe²⁺ and S²⁻; reacts with acid to give rotten-egg H₂S gas.","Solid","Making hydrogen sulfide in the lab"],
+["Na₂S","Sodium sulfide","Na:2,S:1","2 Na + S → Na₂S","Ionic","Two Na⁺ balance one S²⁻.","Solid","Paper pulping, leather tanning, dyes"],
+["CaC₂","Calcium carbide","Ca:1,C:2","CaO + 3 C → CaC₂ + CO (electric furnace)","Ionic (Ca²⁺ and C₂²⁻)","Reacts with water to release acetylene gas for welding lamps.","Solid","Acetylene production, steelmaking"],
+["LiCl","Lithium chloride","Li:1,Cl:1","2 Li + Cl₂ → 2 LiCl","Ionic","Lithium gives its outer electron to chlorine: Li⁺ and Cl⁻ ions attract in a crystal lattice; very soluble and absorbs moisture from air.","Solid","Dehumidifiers, lithium batteries, welding and brazing flux"],
+["TiO₂","Titanium dioxide","Ti:1,O:2","Ti + O₂ → TiO₂","Ionic (with covalent character)","Ti⁴⁺ balanced by two O²⁻ ions, though the bonds share some electron density; a brilliant white, unreactive solid.","Solid (white)","White pigment in paint and paper, sunscreen, food colouring"],
+["MgSO₄","Magnesium sulfate (Epsom salt)","Mg:1,S:1,O:4","MgO + H₂SO₄ → MgSO₄ + H₂O","Ionic (Mg²⁺ and SO₄²⁻)","Magnesium ions with sulfate ions; the familiar Epsom salt is its heptahydrate, MgSO₄·7H₂O.","Solid","Bath salts, fertiliser, medicine (laxative and magnesium supplement)"],
+["ZnSO₄","Zinc sulfate","Zn:1,S:1,O:4","Zn + H₂SO₄ → ZnSO₄ + H₂","Ionic (Zn²⁺ and SO₄²⁻)","Zinc ions with sulfate ions; commonly the heptahydrate, once called white vitriol.","Solid","Fertiliser, dietary supplements, animal feed"],
+["NH₄NO₃","Ammonium nitrate","N:2,H:4,O:3","NH₃ + HNO₃ → NH₄NO₃","Ionic (NH₄⁺ and NO₃⁻)","Ammonium ions with nitrate ions, so both nitrogens feed plants; a strong oxidiser that can explode if heated or contaminated.","Solid","Nitrogen fertiliser; oxidiser in explosives"],
+["KNO₃","Potassium nitrate (saltpetre)","K:1,N:1,O:3","KOH + HNO₃ → KNO₃ + H₂O","Ionic (K⁺ and NO₃⁻)","Potassium ions with nitrate ions; supplies both potassium and nitrogen to plants.","Solid","Fertiliser, gunpowder, food preservative"],
+["KMnO₄","Potassium permanganate","K:1,Mn:1,O:4","2 K₂MnO₄ + Cl₂ → 2 KMnO₄ + 2 KCl","Ionic (K⁺ and MnO₄⁻)","Potassium ions with purple permanganate ions (manganese in the +7 state); a powerful oxidiser that turns colourless as it reacts.","Solid (purple crystals)","Oxidiser, disinfectant, water treatment, laboratory titrations"],
+["NaF","Sodium fluoride","Na:1,F:1","2 Na + F₂ → 2 NaF","Ionic","Sodium gives its outer electron to fluorine: Na⁺ and F⁻ ions attract in a crystal lattice.","Solid","Toothpaste, water fluoridation, insecticide"],
+["XeF₂","Xenon difluoride","Xe:1,F:2","Xe + F₂ → XeF₂","Covalent","Proof that even 'inert' xenon can bond — with fluorine, the most reactive element.","Solid","Fluorinating agent, etching silicon"],
+["He","Helium (monatomic)","He:1","—","No bonds — inert","Helium's only shell is full (2 electrons), so single atoms travel alone.","Gas","Balloons, cryogenics, diving mixtures"],
+["Ne","Neon (monatomic)","Ne:1","—","No bonds — inert","Neon's outer shell is full (8 electrons), so it forms no compounds.","Gas","Neon signs, lasers, cryogenics"],
+["Ar","Argon (monatomic)","Ar:1","—","No bonds — inert","Argon's outer shell is full, so single atoms travel alone.","Gas","Welding shield gas, light bulbs"]
+];
+var TRIPS=[
+["H₂O","The liquid every living thing needs. Two carriages of the lightest element, one of the gas we breathe.","H₂O — 2 hydrogen + 1 oxygen"],
+["NaCl","The white crystals on your table. A soft reactive metal meets a greenish gas.","NaCl — 1 sodium + 1 chlorine"],
+["CO₂","The gas you breathe out, and plants breathe in. One carbon, two oxygens.","CO₂ — 1 carbon + 2 oxygen"],
+["CH₄","The main gas in natural gas and cow burps. One carbon wearing four hydrogens.","CH₄ — 1 carbon + 4 hydrogen"],
+["NH₃","A sharp-smelling gas that feeds the world's crops as fertiliser. One nitrogen, three hydrogens.","NH₃ — 1 nitrogen + 3 hydrogen"],
+["CaCO₃","Limestone, chalk and seashells. Calcium, carbon and three oxygens.","CaCO₃ — 1 calcium + 1 carbon + 3 oxygen"],
+["H₂SO₄","The 'king of chemicals' — a strong acid in car batteries. Two H, one S, four O.","H₂SO₄ — 2 hydrogen + 1 sulfur + 4 oxygen"],
+["NaOH","Caustic soda, used to make soap. Sodium, oxygen, hydrogen — one each.","NaOH — 1 sodium + 1 oxygen + 1 hydrogen"],
+["Fe₂O₃","Rust, and the red ore iron is smelted from. Two irons, three oxygens.","Fe₂O₃ — 2 iron + 3 oxygen"],
+["C₆H₁₂O₆","Glucose — the sugar plants make in photosynthesis. 6 C, 12 H, 6 O.","C₆H₁₂O₆ — 6 carbon + 12 hydrogen + 6 oxygen"],
+["O₂","The gas you are breathing right now — a molecule of just two identical atoms.","O₂ — 2 oxygen"],
+["HCl","The acid in your stomach. One hydrogen, one chlorine.","HCl — 1 hydrogen + 1 chlorine"],
+["SiO₂","Sand and quartz. One silicon, two oxygens, in an endless network.","SiO₂ — 1 silicon + 2 oxygen"],
+["CuSO₄","Blue crystals that turn white when dried — a test for water. Cu, S and four O.","CuSO₄ — 1 copper + 1 sulfur + 4 oxygen"],
+["NaHCO₃","Baking soda — it makes cakes rise. Sodium, hydrogen, carbon, three oxygens.","NaHCO₃ — 1 sodium + 1 hydrogen + 1 carbon + 3 oxygen"],
+["MgO","Magnesium burns in air with a blinding white flame to make this. One Mg, one O.","MgO — 1 magnesium + 1 oxygen"]
+];
+var CLIPS={
+"H":"assets/el-H.mp3","He":"assets/el-He.mp3","Li":"assets/el-Li.mp3","Be":"assets/el-Be.mp3","B":"assets/el-B.mp3","C":"assets/el-C.mp3","N":"assets/el-N.mp3","O":"assets/el-O.mp3","F":"assets/el-F.mp3","Ne":"assets/el-Ne.mp3",
+"Na":"assets/el-Na.mp3","Mg":"assets/el-Mg.mp3","Al":"assets/el-Al.mp3","Si":"assets/el-Si.mp3","P":"assets/el-P.mp3","S":"assets/el-S.mp3","Cl":"assets/el-Cl.mp3","Ar":"assets/el-Ar.mp3","K":"assets/el-K.mp3","Ca":"assets/el-Ca.mp3",
+"Sc":"assets/el-Sc.mp3","Ti":"assets/el-Ti.mp3","V":"assets/el-V.mp3","Cr":"assets/el-Cr.mp3","Mn":"assets/el-Mn.mp3","Fe":"assets/el-Fe.mp3","Co":"assets/el-Co.mp3","Ni":"assets/el-Ni.mp3","Cu":"assets/el-Cu.mp3","Zn":"assets/el-Zn.mp3",
+"Ga":"assets/el-Ga.mp3","Ge":"assets/el-Ge.mp3","As":"assets/el-As.mp3","Se":"assets/el-Se.mp3","Br":"assets/el-Br.mp3","Kr":"assets/el-Kr.mp3","Rb":"assets/el-Rb.mp3","Sr":"assets/el-Sr.mp3","Y":"assets/el-Y.mp3","Zr":"assets/el-Zr.mp3",
+"Nb":"assets/el-Nb.mp3","Mo":"assets/el-Mo.mp3","Tc":"assets/el-Tc.mp3","Ru":"assets/el-Ru.mp3","Rh":"assets/el-Rh.mp3","Pd":"assets/el-Pd.mp3","Ag":"assets/el-Ag.mp3","Cd":"assets/el-Cd.mp3","In":"assets/el-In.mp3","Sn":"assets/el-Sn.mp3",
+"Sb":"assets/el-Sb.mp3","Te":"assets/el-Te.mp3","I":"assets/el-I.mp3","Xe":"assets/el-Xe.mp3","Cs":"assets/el-Cs.mp3","Ba":"assets/el-Ba.mp3","La":"assets/el-La.mp3","Ce":"assets/el-Ce.mp3","Pr":"assets/el-Pr.mp3","Nd":"assets/el-Nd.mp3",
+"Pm":"assets/el-Pm.mp3","Sm":"assets/el-Sm.mp3","Eu":"assets/el-Eu.mp3","Gd":"assets/el-Gd.mp3","Tb":"assets/el-Tb.mp3","Dy":"assets/el-Dy.mp3","Ho":"assets/el-Ho.mp3","Er":"assets/el-Er.mp3","Tm":"assets/el-Tm.mp3","Yb":"assets/el-Yb.mp3",
+"Lu":"assets/el-Lu.mp3","Hf":"assets/el-Hf.mp3","Ta":"assets/el-Ta.mp3","W":"assets/el-W.mp3","Re":"assets/el-Re.mp3","Os":"assets/el-Os.mp3","Ir":"assets/el-Ir.mp3","Pt":"assets/el-Pt.mp3","Au":"assets/el-Au.mp3","Hg":"assets/el-Hg.mp3",
+"Tl":"assets/el-Tl.mp3","Pb":"assets/el-Pb.mp3","Bi":"assets/el-Bi.mp3","Po":"assets/el-Po.mp3","At":"assets/el-At.mp3","Rn":"assets/el-Rn.mp3","Fr":"assets/el-Fr.mp3","Ra":"assets/el-Ra.mp3","Ac":"assets/el-Ac.mp3","Th":"assets/el-Th.mp3",
+"Pa":"assets/el-Pa.mp3","U":"assets/el-U.mp3","Np":"assets/el-Np.mp3","Pu":"assets/el-Pu.mp3","Am":"assets/el-Am.mp3","Cm":"assets/el-Cm.mp3","Bk":"assets/el-Bk.mp3","Cf":"assets/el-Cf.mp3","Es":"assets/el-Es.mp3","Fm":"assets/el-Fm.mp3",
+"Md":"assets/el-Md.mp3","No":"assets/el-No.mp3","Lr":"assets/el-Lr.mp3","Rf":"assets/el-Rf.mp3","Db":"assets/el-Db.mp3","Sg":"assets/el-Sg.mp3","Bh":"assets/el-Bh.mp3","Hs":"assets/el-Hs.mp3","Mt":"assets/el-Mt.mp3","Ds":"assets/el-Ds.mp3",
+"Rg":"assets/el-Rg.mp3","Cn":"assets/el-Cn.mp3","Nh":"assets/el-Nh.mp3","Fl":"assets/el-Fl.mp3","Mc":"assets/el-Mc.mp3","Lv":"assets/el-Lv.mp3","Ts":"assets/el-Ts.mp3","Og":"assets/el-Og.mp3"};
+var COMPOUND_CLIPS={
+"H₂":"assets/cmp-H2.mp3","O₂":"assets/cmp-O2.mp3","N₂":"assets/cmp-N2.mp3","Cl₂":"assets/cmp-Cl2.mp3",
+"F₂":"assets/cmp-F2.mp3","Br₂":"assets/cmp-Br2.mp3","I₂":"assets/cmp-I2.mp3","O₃":"assets/cmp-O3.mp3",
+"H₂O":"assets/cmp-H2O.mp3","H₂O₂":"assets/cmp-H2O2.mp3","CO":"assets/cmp-CO.mp3","CO₂":"assets/cmp-CO2.mp3",
+"NaCl":"assets/cmp-NaCl.mp3","KCl":"assets/cmp-KCl.mp3","HCl":"assets/cmp-HCl.mp3","HBr":"assets/cmp-HBr.mp3",
+"HF":"assets/cmp-HF.mp3","NaOH":"assets/cmp-NaOH.mp3","KOH":"assets/cmp-KOH.mp3","Ca(OH)₂":"assets/cmp-CaOH2.mp3",
+"H₂SO₄":"assets/cmp-H2SO4.mp3","HNO₃":"assets/cmp-HNO3.mp3","H₃PO₄":"assets/cmp-H3PO4.mp3","CH₃COOH":"assets/cmp-CH3COOH.mp3",
+"NH₃":"assets/cmp-NH3.mp3","CH₄":"assets/cmp-CH4.mp3","C₂H₆":"assets/cmp-C2H6.mp3","CH₃OH":"assets/cmp-CH3OH.mp3",
+"C₂H₅OH":"assets/cmp-C2H5OH.mp3","C₆H₁₂O₆":"assets/cmp-C6H12O6.mp3","C₁₂H₂₂O₁₁":"assets/cmp-C12H22O11.mp3","CaCO₃":"assets/cmp-CaCO3.mp3",
+"NaHCO₃":"assets/cmp-NaHCO3.mp3","Na₂CO₃":"assets/cmp-Na2CO3.mp3","CaO":"assets/cmp-CaO.mp3","MgO":"assets/cmp-MgO.mp3",
+"ZnO":"assets/cmp-ZnO.mp3","CuO":"assets/cmp-CuO.mp3","Fe₂O₃":"assets/cmp-Fe2O3.mp3","Fe₃O₄":"assets/cmp-Fe3O4.mp3",
+"Al₂O₃":"assets/cmp-Al2O3.mp3","SiO₂":"assets/cmp-SiO2.mp3","SO₂":"assets/cmp-SO2.mp3","SO₃":"assets/cmp-SO3.mp3",
+"NO":"assets/cmp-NO.mp3","NO₂":"assets/cmp-NO2.mp3","N₂O":"assets/cmp-N2O.mp3","Na₂O":"assets/cmp-Na2O.mp3",
+"K₂O":"assets/cmp-K2O.mp3","CaCl₂":"assets/cmp-CaCl2.mp3","MgCl₂":"assets/cmp-MgCl2.mp3","ZnCl₂":"assets/cmp-ZnCl2.mp3",
+"FeCl₃":"assets/cmp-FeCl3.mp3","CuCl₂":"assets/cmp-CuCl2.mp3","AgCl":"assets/cmp-AgCl.mp3","AgNO₃":"assets/cmp-AgNO3.mp3",
+"CuSO₄":"assets/cmp-CuSO4.mp3","CaSO₄":"assets/cmp-CaSO4.mp3","BaSO₄":"assets/cmp-BaSO4.mp3","NH₄Cl":"assets/cmp-NH4Cl.mp3",
+"(NH₄)₂SO₄":"assets/cmp-NH42SO4.mp3","PbS":"assets/cmp-PbS.mp3","ZnS":"assets/cmp-ZnS.mp3","FeS":"assets/cmp-FeS.mp3",
+"Na₂S":"assets/cmp-Na2S.mp3","CaC₂":"assets/cmp-CaC2.mp3","LiCl":"assets/cmp-LiCl.mp3","TiO₂":"assets/cmp-TiO2.mp3",
+"MgSO₄":"assets/cmp-MgSO4.mp3","ZnSO₄":"assets/cmp-ZnSO4.mp3","NH₄NO₃":"assets/cmp-NH4NO3.mp3","KNO₃":"assets/cmp-KNO3.mp3",
+"KMnO₄":"assets/cmp-KMnO4.mp3","NaF":"assets/cmp-NaF.mp3","XeF₂":"assets/cmp-XeF2.mp3","He":"assets/cmp-He.mp3",
+"Ne":"assets/cmp-Ne.mp3","Ar":"assets/cmp-Ar.mp3"};
+var NOBLE={2:1,10:1,18:1,36:1,54:1,86:1,118:1};
+var METALLOID={5:1,14:1,32:1,33:1,51:1,52:1};
+var NONMETAL={1:1,6:1,7:1,8:1,9:1,15:1,16:1,17:1,34:1,35:1,53:1,85:1,117:1};
+var GAS={1:1,2:1,7:1,8:1,9:1,10:1,17:1,18:1,36:1,54:1,86:1};
+function periodOf(z){return z<=2?1:z<=10?2:z<=18?3:z<=36?4:z<=54?5:z<=86?6:7;}
+function groupOf(z){
+ if(z===1)return 1; if(z===2)return 18;
+ if(z>=3&&z<=4)return z-2; if(z>=5&&z<=10)return z+8;
+ if(z>=11&&z<=12)return z-10; if(z>=13&&z<=18)return z;
+ if(z>=19&&z<=36)return z-18;
+ if(z>=37&&z<=54)return z-36;
+ if(z>=55&&z<=56)return z-54;
+ if(z>=57&&z<=71)return 3;
+ if(z>=72&&z<=86)return z-68;
+ if(z>=87&&z<=88)return z-86;
+ if(z>=89&&z<=103)return 3;
+ return z-100;
+}
+function blockOf(z){
+ if((z>=57&&z<=71)||(z>=89&&z<=103))return "f";
+ var g=groupOf(z);
+ if(z===2)return "s";
+ if(g<=2)return "s"; if(g<=12)return "d"; return "p";
+}
+function categoryOf(z){
+ if(NOBLE[z])return "Noble gas (inert)";
+ if(z>=57&&z<=71)return "Lanthanide metal";
+ if(z>=89&&z<=103)return "Actinide metal";
+ if(METALLOID[z])return "Metalloid";
+ if(NONMETAL[z])return (groupOf(z)===17?"Halogen (nonmetal)":"Nonmetal");
+ var g=groupOf(z);
+ if(g===1)return "Alkali metal";
+ if(g===2)return "Alkaline earth metal";
+ if(g>=3&&g<=12)return "Transition metal";
+ return "Post-transition metal";
+}
+function classOf(z){
+ if(NOBLE[z])return "I";
+ if((z>=57&&z<=71)||(z>=89&&z<=103))return "M";
+ var g=groupOf(z);
+ if(g>=3&&g<=12)return "T";
+ if(NONMETAL[z]||METALLOID[z])return "N";
+ return "M";
+}
+var CLASSNAME={M:"Metal",N:"Nonmetal",T:"Transition element",I:"Inert element"};
+function stateOf(z){
+ if(GAS[z])return "Gas";
+ if(z===35||z===80)return "Liquid";
+ if(z>=104)return z===118?"Gas (predicted)":"Solid (predicted)";
+ return "Solid";
+}
+var ORBITALS=[[1,"s",2],[2,"s",2],[2,"p",6],[3,"s",2],[3,"p",6],[4,"s",2],[3,"d",10],[4,"p",6],[5,"s",2],[4,"d",10],[5,"p",6],[6,"s",2],[4,"f",14],[5,"d",10],[6,"p",6],[7,"s",2],[5,"f",14],[6,"d",10],[7,"p",6]];
+var CONFIG_EX={24:"[Ar] 4s¹ 3d⁵",29:"[Ar] 4s¹ 3d¹⁰",41:"[Kr] 5s¹ 4d⁴",42:"[Kr] 5s¹ 4d⁵",44:"[Kr] 5s¹ 4d⁷",45:"[Kr] 5s¹ 4d⁸",46:"[Kr] 4d¹⁰",47:"[Kr] 5s¹ 4d¹⁰",57:"[Xe] 6s² 5d¹",58:"[Xe] 6s² 4f¹ 5d¹",64:"[Xe] 6s² 4f⁷ 5d¹",78:"[Xe] 6s¹ 4f¹⁴ 5d⁹",79:"[Xe] 6s¹ 4f¹⁴ 5d¹⁰",89:"[Rn] 7s² 6d¹",90:"[Rn] 7s² 6d²",91:"[Rn] 7s² 5f² 6d¹",92:"[Rn] 7s² 5f³ 6d¹",93:"[Rn] 7s² 5f⁴ 6d¹",96:"[Rn] 7s² 5f⁷ 6d¹"};
+var SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sup(n){return String(n).split("").map(function(d){return SUP[d];}).join("");}
+function configOf(z){
+ if(CONFIG_EX[z])return CONFIG_EX[z];
+ var left=z,parts=[],shells={};
+ for(var i=0;i<ORBITALS.length&&left>0;i++){
+  var o=ORBITALS[i],take=Math.min(o[2],left);
+  parts.push(o[0]+o[1]+sup(take));
+  shells[o[0]]=(shells[o[0]]||0)+take;
+  left-=take;
+ }
+ return parts.join(" ");
+}
+var SHELLS_EX={24:"2, 8, 13, 1",29:"2, 8, 18, 1",41:"2, 8, 18, 12, 1",42:"2, 8, 18, 13, 1",44:"2, 8, 18, 15, 1",45:"2, 8, 18, 16, 1",46:"2, 8, 18, 18",47:"2, 8, 18, 18, 1",57:"2, 8, 18, 18, 9, 2",58:"2, 8, 18, 19, 9, 2",64:"2, 8, 18, 25, 9, 2",78:"2, 8, 18, 32, 17, 1",79:"2, 8, 18, 32, 18, 1",89:"2, 8, 18, 32, 18, 9, 2",90:"2, 8, 18, 32, 18, 10, 2",91:"2, 8, 18, 32, 20, 9, 2",92:"2, 8, 18, 32, 21, 9, 2",93:"2, 8, 18, 32, 22, 9, 2",96:"2, 8, 18, 32, 25, 9, 2"};
+function shellsOf(z){
+ if(SHELLS_EX[z])return SHELLS_EX[z];
+ var left=z,shells={};
+ for(var i=0;i<ORBITALS.length&&left>0;i++){
+  var o=ORBITALS[i],take=Math.min(o[2],left);
+  shells[o[0]]=(shells[o[0]]||0)+take; left-=take;
+ }
+ var out=[]; for(var n=1;shells[n];n++)out.push(shells[n]);
+ return out.join(", ");
+}
+function oxidOf(z){
+ if(OXID[z])return OXID[z];
+ if(NOBLE[z])return "0";
+ var g=groupOf(z);
+ if(g===1)return "+1"; if(g===2)return "+2"; if(g===13)return "+3";
+ if(g===17)return "−1"; if(g===16)return "−2";
+ if(z>=57&&z<=71)return "+3 (mostly)";
+ if(z>=89&&z<=103)return "+3, +4 (varies)";
+ if(g>=3&&g<=12)return "+2, +3 (varies)";
+ return "varies";
+}
+function el(z){return {z:z,sym:SYMS[z-1],name:NAMES[z-1],mass:MASS[z-1],cls:classOf(z)};}
+function bySym(s){var i=SYMS.indexOf(s);return i<0?null:el(i+1);}
+function fmt(v,unit){return v===null||v===undefined?"—":v+(unit||"");}
+var player=document.getElementById("player");
+function playClip(sym){
+ var src=CLIPS[sym]; if(!src)return;
+ player.src=src; player.currentTime=0;
+ var p=player.play(); if(p&&p.catch)p.catch(function(){});
+}
+function playCompoundClip(formula){
+ var src=COMPOUND_CLIPS[formula]; if(!src)return;
+ player.src=src; player.currentTime=0;
+ var p=player.play(); if(p&&p.catch)p.catch(function(){});
+}
+function bindHearCompound(formula){
+ var b=document.getElementById("hearCompound");
+ if(b)b.addEventListener("click",function(){playCompoundClip(formula);});
+}
+/* ---------- Periodic table ---------- */
+var pt=document.getElementById("pt"),selected=8,cellSize=52,filterCls="";
+document.querySelectorAll("[data-filter]").forEach(function(b){
+ b.addEventListener("click",function(){
+  filterCls=(filterCls===b.dataset.filter)?"":b.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.filter===filterCls);});
+  applySearch();
+ });
+});
+function posOf(z){
+ if(z>=57&&z<=71)return {row:9,col:z-53};
+ if(z>=89&&z<=103)return {row:10,col:z-85};
+ return {row:periodOf(z),col:groupOf(z)};
+}
+function buildTable(){
+ pt.innerHTML="";
+ for(var z=1;z<=118;z++){
+  (function(z){
+   var e=el(z),p=posOf(z),b=document.createElement("button");
+   b.className="el "+e.cls+(z===selected?" sel":"");
+   b.style.gridRow=p.row; b.style.gridColumn=p.col;
+   b.dataset.z=z;
+   b.setAttribute("aria-label",e.name+", atomic number "+z);
+   b.innerHTML='<span class="z">'+z+'</span><span class="c">'+e.cls+'</span><span class="s">'+e.sym+'</span><span class="n">'+e.name+'</span>';
+   b.addEventListener("click",function(){selectElement(z,true);});
+   pt.appendChild(b);
+  })(z);
+ }
+ [["57–71",6,3],["89–103",7,3]].forEach(function(ph){
+  var d=document.createElement("div");
+  d.className="el placeholder"; d.style.gridRow=ph[1]; d.style.gridColumn=ph[2];
+  d.textContent=ph[0]; pt.appendChild(d);
+ });
+ var lab=document.createElement("div");
+ lab.className="note"; lab.style.gridRow=8; lab.style.gridColumn="1 / span 18";
+ lab.textContent="Lanthanides (57–71) and actinides (89–103) below:";
+ pt.appendChild(lab);
+ applySearch();
+}
+function applySearch(){
+ var q=document.getElementById("search").value.trim().toLowerCase();
+ var cells=pt.querySelectorAll(".el[data-z]");
+ cells.forEach(function(c){
+  var z=+c.dataset.z,e=el(z);
+  var hit=(!q||e.name.toLowerCase().indexOf(q)>-1||e.sym.toLowerCase()===q||String(z)===q)&&(!filterCls||e.cls===filterCls);
+  c.classList.toggle("dim",!hit);
+ });
+}
+document.getElementById("search").addEventListener("input",applySearch);
+document.getElementById("search").addEventListener("keydown",function(ev){
+ if(ev.key!=="Enter")return;
+ var q=this.value.trim().toLowerCase();
+ for(var z=1;z<=118;z++){var e=el(z);
+  if(e.name.toLowerCase()===q||e.sym.toLowerCase()===q||String(z)===q){selectElement(z,true);break;}}
+});
+function setCell(px){cellSize=Math.max(40,Math.min(84,px));pt.style.setProperty("--cell",cellSize+"px");}
+document.getElementById("zoomIn").addEventListener("click",function(){setCell(cellSize+8);});
+document.getElementById("zoomOut").addEventListener("click",function(){setCell(cellSize-8);});
+setCell(window.innerWidth<640?46:56);
+/* ---------- Property card ---------- */
+function selectElement(z,play){
+ selected=z; buildTable();
+ var e=el(z),i=z-1;
+ var spelling=e.name.toUpperCase().split("").join(" ");
+ var rows=[
+  ["Symbol",e.sym],["Atomic number (Z)",z],
+  ["Atomic mass",e.mass+" u"+(z===43||z===61||z>=84?" (most stable isotope)":"")],
+  ["Carriage class",e.cls+" · "+CLASSNAME[e.cls]+" ("+({M:"blue",N:"red",T:"green",I:"yellow"})[e.cls]+")"],
+  ["Category",categoryOf(z)],
+  ["Group",((z>=57&&z<=71)||(z>=89&&z<=103))?"— (f-block)":groupOf(z)],
+  ["Period",periodOf(z)],["Block",blockOf(z)+"-block"],
+  ["Electron configuration",configOf(z)],
+  ["Electrons per shell",shellsOf(z)],
+  ["State at room temperature",stateOf(z)],
+  ["Melting point",MELT[i]===null?(z===118?"— (unknown)":"—"):MELT[i]+" °C"+(z>=117?" (predicted)":"")],
+  ["Boiling point",BOIL[i]===null?"—":BOIL[i]+" °C"+(z>=117?" (predicted)":"")],
+  ["Density",DENS[i]===null?"—":DENS[i]+" g/cm³"+(z>=117?" (predicted)":"")],
+  ["Electronegativity (Pauling)",EN[i]===null?"—":EN[i]],
+  ["Common oxidation states / valency",oxidOf(z)],
+  ["Discovered",DISC[z]||"—"]
+ ];
+ document.getElementById("propCard").innerHTML=
+  '<div class="row" style="justify-content:space-between"><div><span class="big-sym">'+e.sym+'</span> <span style="font-size:24px;font-weight:bold">'+e.name+'</span>'+
+  (RESPELL[e.sym]?' <span class="note">('+RESPELL[e.sym]+')</span>':'')+
+  '<div class="spelling">'+spelling+'</div></div>'+
+  '<div class="row"><button id="hearBtn">🔊 Hear it</button><button class="ghost" id="addFromCard">+ Couple '+e.sym+' carriage</button></div></div>'+
+  '<p style="line-height:1.55">'+(FACT[e.sym]||"")+'</p>'+
+  '<div class="props">'+rows.map(function(r){return "<div><b>"+r[0]+"</b><span>"+r[1]+"</span></div>";}).join("")+"</div>";
+ document.getElementById("hearBtn").addEventListener("click",function(){playClip(e.sym);});
+ document.getElementById("addFromCard").addEventListener("click",function(){addCarriage({label:e.sym,sub:"",counts:countOf(e.sym,1),cls:e.cls,name:e.name});});
+ if(play)playClip(e.sym);
+}
+/* ---------- Synthesis yard ---------- */
+var carriages=[]; /* {label,sub,counts:{sym:n},cls,name} */
+function countOf(sym,n){var o={};o[sym]=n;return o;}
+function totalCounts(){
+ var t={};
+ carriages.forEach(function(c){for(var s in c.counts)t[s]=(t[s]||0)+c.counts[s];});
+ return t;
+}
+function renderTrain(depart){
+ var tr=document.getElementById("train");
+ tr.className="train"+(depart?" depart":"");
+ var html='<div class="engine" aria-hidden="true"></div>';
+ if(!carriages.length)html+='<div class="emptytrain">No carriages yet — tap an element below, then “+ Couple carriage”, or use a molecule unit.</div>';
+ carriages.forEach(function(c){
+  html+='<div class="car '+c.cls+'"><span class="cls">'+c.cls+'</span>'+(c.sub?'<span class="qty">×'+c.sub+'</span>':'')+
+   '<span class="sym">'+c.label+'</span><span class="nm">'+c.name+'</span></div>';
+ });
+ tr.innerHTML=html;
+ var ctl=document.getElementById("carCtl"); ctl.innerHTML="";
+ carriages.forEach(function(c,idx){
+  var d=document.createElement("span"); d.className="ctl";
+  d.innerHTML="<b>"+c.label+(c.sub?" ×"+c.sub:"")+"</b>";
+  var minus=document.createElement("button"); minus.textContent="−"; minus.setAttribute("aria-label","Remove one "+c.label);
+  minus.addEventListener("click",function(){changeQty(idx,-1);});
+  var plus=document.createElement("button"); plus.textContent="+"; plus.setAttribute("aria-label","Add one more "+c.label);
+  plus.addEventListener("click",function(){changeQty(idx,1);});
+  var del=document.createElement("button"); del.textContent="✕"; del.setAttribute("aria-label","Uncouple "+c.label);
+  del.addEventListener("click",function(){carriages.splice(idx,1);renderTrain(false);clearResult();});
+  d.appendChild(minus); d.appendChild(plus); d.appendChild(del); ctl.appendChild(d);
+ });
+}
+function changeQty(idx,d){
+ var c=carriages[idx],keys=Object.keys(c.counts);
+ if(keys.length===1){
+  var n=c.counts[keys[0]]+d;
+  if(n<1){carriages.splice(idx,1);}
+  else{c.counts[keys[0]]=n;c.sub=n>1?n:"";}
+ }else{
+  var mult=(c.mult||1)+d;
+  if(mult<1){carriages.splice(idx,1);}
+  else{
+   var base=c.base; c.counts={};
+   for(var s in base)c.counts[s]=base[s]*mult;
+   c.mult=mult; c.sub=mult>1?mult:"";
+  }
+ }
+ renderTrain(false); clearResult();
+}
+function addCarriage(c){
+ if(Object.keys(c.counts).length>1){c.base=Object.assign({},c.counts);c.mult=1;}
+ var existing=null;
+ carriages.forEach(function(x){if(x.label===c.label)existing=x;});
+ if(existing&&Object.keys(c.counts).length===1){
+  var s=Object.keys(c.counts)[0];
+  existing.counts[s]+=c.counts[s];
+  existing.sub=existing.counts[s]>1?existing.counts[s]:"";
+ }else if(existing&&c.base){
+  changeQty(carriages.indexOf(existing),1); return;
+ }else carriages.push(c);
+ renderTrain(false); clearResult();
+}
+function clearResult(){document.getElementById("result").innerHTML="";}
+var addSel=document.getElementById("addSel");
+SYMS.forEach(function(s,i){
+ var o=document.createElement("option"); o.value=s;
+ o.textContent=(i+1)+" · "+s+" — "+NAMES[i]+" ("+classOf(i+1)+")";
+ addSel.appendChild(o);
+});
+addSel.value="H";
+document.getElementById("addBtn").addEventListener("click",function(){
+ var e=bySym(addSel.value);
+ var q=Math.max(1,Math.min(24,parseInt(document.getElementById("addQty").value,10)||1));
+ addCarriage({label:e.sym,sub:q>1?q:"",counts:countOf(e.sym,q),cls:e.cls,name:e.name});
+});
+var UNITS=[
+ ["H₂","Hydrogen molecule",{H:2},"N"],["O₂","Oxygen molecule",{O:2},"N"],["N₂","Nitrogen molecule",{N:2},"N"],
+ ["Cl₂","Chlorine molecule",{Cl:2},"N"],["OH⁻","Hydroxide ion",{O:1,H:1},"N"],
+ ["CO₃²⁻","Carbonate ion",{C:1,O:3},"N"],["SO₄²⁻","Sulfate ion",{S:1,O:4},"N"],
+ ["NO₃⁻","Nitrate ion",{N:1,O:3},"N"],["NH₄⁺","Ammonium ion",{N:1,H:4},"N"]
+];
+var unitsBox=document.getElementById("units");
+UNITS.forEach(function(u){
+ var b=document.createElement("button");
+ b.className="ghost small"; b.style.margin="2px"; b.textContent=u[0];
+ b.setAttribute("aria-label","Add "+u[1]+" carriage");
+ b.addEventListener("click",function(){
+  addCarriage({label:u[0],sub:"",counts:Object.assign({},u[2]),cls:u[3],name:u[1]});
+ });
+ unitsBox.appendChild(b);
+});
+document.getElementById("clearBtn").addEventListener("click",function(){
+ carriages=[]; renderTrain(false); clearResult();
+});
+/* ---------- Compound recognition ---------- */
+function parseCounts(str){
+ var o={}; str.split(",").forEach(function(p){var kv=p.split(":");o[kv[0]]=+kv[1];}); return o;
+}
+function keyOf(counts){
+ return Object.keys(counts).sort().map(function(s){return s+counts[s];}).join("|");
+}
+var COMPOUND_MAP={};
+COMPOUNDS.forEach(function(c){COMPOUND_MAP[keyOf(parseCounts(c[2]))]=c;});
+function molarMass(counts){
+ var m=0; for(var s in counts)m+=bySym(s).mass*counts[s]; return m;
+}
+function formulaOf(counts){
+ var order=Object.keys(counts).sort(function(a,b){
+  if(a==="C")return -1; if(b==="C")return 1;
+  if(a==="H")return -1; if(b==="H")return 1;
+  return a<b?-1:1;
+ });
+ return order.map(function(s){return s+(counts[s]>1?"<sub>"+counts[s]+"</sub>":"");}).join("");
+}
+function likelyBond(counts){
+ var syms=Object.keys(counts);
+ var hasMetal=false,hasNon=false,hasTrans=false;
+ syms.forEach(function(s){var c=bySym(s).cls;
+  if(c==="M")hasMetal=true; if(c==="T")hasTrans=true; if(c==="N")hasNon=true;});
+ if(syms.length===1)return "Elemental — atoms of one element only";
+ if((hasMetal||hasTrans)&&hasNon)return "Likely ionic (metal + nonmetal: electrons transferred)";
+ if(hasMetal||hasTrans)return "Likely metallic bonding (alloy-like mixture)";
+ return "Likely covalent (nonmetals sharing electrons)";
+}
+var mode="guided",tripIdx=0,hintShown=false;
+function showTrip(){
+ var t=TRIPS[tripIdx];
+ document.getElementById("clue").innerHTML="<b>Guided Trip "+(tripIdx+1)+" of "+TRIPS.length+":</b> "+t[1]+
+  (hintShown?'<br><b>Hint:</b> '+t[2]:"");
+ document.getElementById("tripCount").textContent="Build it, then press Synthesize to check.";
+}
+document.getElementById("hintBtn").addEventListener("click",function(){hintShown=true;showTrip();});
+document.getElementById("nextBtn").addEventListener("click",function(){
+ tripIdx=(tripIdx+1)%TRIPS.length; hintShown=false; carriages=[]; renderTrain(false); clearResult(); showTrip();
+});
+function setMode(m){
+ mode=m;
+ document.getElementById("tabGuided").setAttribute("aria-pressed",m==="guided");
+ document.getElementById("tabFree").setAttribute("aria-pressed",m==="free");
+ document.getElementById("guidedBox").hidden=m!=="guided";
+ document.getElementById("freeNote").hidden=m!=="free";
+}
+document.getElementById("tabGuided").addEventListener("click",function(){setMode("guided");});
+document.getElementById("tabFree").addEventListener("click",function(){setMode("free");});
+/* ---------- Depot (this device only) ---------- */
+var DEPOT_KEY="compoundSynthesizerDepotShareable";
+function loadDepot(){try{return JSON.parse(localStorage.getItem(DEPOT_KEY))||[];}catch(e){return [];}}
+function saveDepot(d){try{localStorage.setItem(DEPOT_KEY,JSON.stringify(d));}catch(e){}}
+function renderDepot(){
+ var d=loadDepot(),box=document.getElementById("depot");
+ if(!d.length){box.innerHTML='<p class="note">No compounds parked yet. Synthesize one and it will be parked here.</p>';return;}
+ box.innerHTML="";
+ d.forEach(function(item,idx){
+  var row=document.createElement("div"); row.className="depot-item";
+  row.innerHTML="<span><b>"+item.formula+"</b> — "+item.name+" <span class='note'>("+item.mass+" g/mol)</span></span>";
+  if(COMPOUND_CLIPS[item.formula]){
+   var hear=document.createElement("button"); hear.className="ghost small"; hear.textContent="🔊 Hear name";
+   hear.setAttribute("aria-label","Hear the name "+item.name);
+   (function(formula){hear.addEventListener("click",function(){playCompoundClip(formula);});})(item.formula);
+   row.appendChild(hear);
+  }
+  var del=document.createElement("button"); del.className="ghost small"; del.textContent="Remove";
+  del.addEventListener("click",function(){var dd=loadDepot();dd.splice(idx,1);saveDepot(dd);renderDepot();});
+  row.appendChild(del); box.appendChild(row);
+ });
+}
+function park(formulaPlain,name,mass){
+ var d=loadDepot();
+ if(!d.some(function(x){return x.formula===formulaPlain;})){
+  d.unshift({formula:formulaPlain,name:name,mass:mass});
+  saveDepot(d); renderDepot();
+ }
+}
+/* ---------- Synthesize ---------- */
+document.getElementById("synthBtn").addEventListener("click",function(){
+ var res=document.getElementById("result");
+ var counts=totalCounts(),syms=Object.keys(counts);
+ if(!syms.length){res.innerHTML='<div class="warn">Couple at least one carriage first.</div>';return;}
+ var inert=syms.filter(function(s){return ["He","Ne","Ar"].indexOf(s)>-1;});
+ var totalAtoms=syms.reduce(function(a,s){return a+counts[s];},0);
+ if(inert.length&&(syms.length>1||totalAtoms>1)){
+  var names=inert.map(function(s){return bySym(s).name;}).join(", ");
+  res.innerHTML='<div class="warn"><b>'+names+' resist'+(inert.length>1?"":"s")+' bonding.</b> '+
+   'Inert (noble-gas) atoms already have a full outer shell of electrons, so they neither give, take nor share electrons under ordinary conditions. '+
+   'The train stays in the yard — uncouple the yellow carriage'+(inert.length>1?"s":"")+' and try again. '+
+   '(Heavier noble gases are the exception: xenon can be forced to bond with fluorine — try Xe + 2 F.)</div>';
+  return;
+ }
+ var known=COMPOUND_MAP[keyOf(counts)];
+ var mass=molarMass(counts).toFixed(2);
+ var html="";
+ if(known){
+  html='<div class="result"><div class="formula">'+known[0]+'</div><b>'+known[1]+'</b> <button class="ghost small" id="hearCompound" aria-label="Hear the name '+known[1]+'">🔊 Hear name</button><table>'+
+   (known[3]!=="—"?"<tr><td>Formation</td><td>"+known[3]+"</td></tr>":"")+
+   "<tr><td>Bond type</td><td>"+known[4]+"</td></tr>"+
+   "<tr><td>How it forms</td><td>"+known[5]+"</td></tr>"+
+   "<tr><td>Molar mass</td><td>"+mass+" g/mol</td></tr>"+
+   "<tr><td>State</td><td>"+known[6]+"</td></tr>"+
+   "<tr><td>Uses</td><td>"+known[7]+"</td></tr></table></div>";
+ }else{
+  var single=syms.length===1;
+  html='<div class="result"><div class="formula">'+formulaOf(counts)+'</div><b>'+
+   (single?bySym(syms[0]).name+" ("+totalAtoms+" atom"+(totalAtoms>1?"s":"")+")":"Unrecognised combination")+'</b><table>'+
+   "<tr><td>Bond type</td><td>"+likelyBond(counts)+"</td></tr>"+
+   "<tr><td>Molar mass</td><td>"+mass+" g/mol</td></tr>"+
+   "<tr><td>Stability</td><td>"+(single?
+     "A single element — most nonmetals travel as diatomic molecules (H₂, O₂, N₂, Cl₂…), so check the count.":
+     "This exact ratio is not one of the common stable compounds in the yard's list. It may be unstable, need special conditions, or simply not exist as written — check valencies (oxidation states on each element card) and try a ratio where charges balance.")+
+   "</td></tr></table></div>";
+ }
+ if(mode==="guided"){
+  var target=TRIPS[tripIdx][0];
+  var targetCounts=null;
+  COMPOUNDS.forEach(function(c){if(c[0]===target)targetCounts=parseCounts(c[2]);});
+  if(targetCounts&&keyOf(targetCounts)===keyOf(counts)){
+   html='<div class="clue">✅ <b>Trip complete!</b> You built '+target+'. The train departs engine-first and parks in your depot.</div>'+html;
+  }else{
+   html='<div class="clue">Not the guided target yet — compare your carriages with the clue (or tap Hint) and adjust the quantities.</div>'+html;
+   res.innerHTML=html; if(known)bindHearCompound(known[0]); return;
+  }
+ }
+ res.innerHTML=html;
+ if(known)bindHearCompound(known[0]);
+ park(known?known[0]:formulaOf(counts).replace(/<[^>]+>/g,function(m){return m;}),known?known[1]:"Unrecognised combination",mass);
+ renderTrain(true);
+ if(known)playCompoundClip(known[0]);
+ setTimeout(function(){
+  carriages=[]; renderTrain(false);
+ },1900);
+});
+buildTable();
+selectElement(8,false);
+showTrip();
+renderTrain(false);
+renderDepot();
+</script>
+</body>
+</html>
